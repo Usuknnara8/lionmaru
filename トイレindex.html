@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>札幌駅周辺トイレマップ（簡易版）</title>
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --ink: #222;
+      --muted: #666;
+      --brand: #2563eb;
+      --line: #e5e7eb;
+      --star: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; margin: 0; color: var(--ink); background: var(--bg); }
+
+    header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px; }
+    .title { display: flex; align-items: center; gap: 12px; }
+    .title h1 { font-size: 20px; margin: 0; }
+    .badge { font-size: 12px; color: var(--brand); background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; }
+
+    .tools { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    .search { display: flex; gap: 8px; }
+    .search input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .search button { padding: 10px 14px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; }
+
+    main .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--line); padding: 12px 8px; text-align: left; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    td a { color: var(--brand); text-decoration: none; }
+    td a:hover { text-decoration: underline; }
+
+    .stars { color: var(--star); letter-spacing: 2px; }
+    .tag { font-size: 12px; border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; background: #fafafa; }
+
+    footer { color: var(--muted); font-size: 12px; padding: 24px 20px; text-align: center; }
+
+    /* モバイル時はカード風に */
+    @media (max-width: 720px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; background: var(--card); }
+      td { border: none; padding: 10px 12px; }
+      td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      main .card { padding: 0; border: none; background: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="title">
+        <h1>札幌駅周辺トイレマップ（簡易版）</h1>
+        <span class="badge">v0.1 Prototype</span>
+      </div>
+      <div class="tools">
+        <div class="search">
+          <input id="q" type="search" placeholder="施設名・住所・メモで検索（例：北口 / 穴場 / 24:00 など）" />
+          <button id="clearBtn">クリア</button>
+        </div>
+        <div class="meta">
+          <span class="tag">エリア: 札幌駅 北口/南口/西口</span>
+          <span class="tag">目的: 住所をコピペ→Googleマップ検索</span>
+          <span class="tag">将来機能: 評価/投稿/混雑</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <table id="toiletTable">
+        <thead>
+          <tr>
+            <th style="width:22%">施設名</th>
+            <th style="width:30%">住所（クリックで地図）</th>
+            <th style="width:16%">利用時間</th>
+            <th style="width:14%">清潔度</th>
+            <th style="width:18%">メモ/穴場度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- サンプル行：実地調査で差し替えOK -->
+          <tr>
+            <td data-label="施設名">札幌駅 北口トイレ</td>
+            <td data-label="住所">
+              <a href="https://maps.google.com/?q=札幌市北区北6条西4丁目" target="_blank" rel="noopener">札幌市北区北6条西4丁目</a>
+            </td>
+            <td data-label="利用時間">5:30～24:00</td>
+            <td data-label="清潔度"><span class="stars">★★★★☆</span></td>
+            <td data-label="メモ/穴場度">人多いが回転早め</td>
+          </tr>
+          <tr>
+            <td data-label="施設名">札幌駅 南口トイレ</td>
+            <td data-label="住所">
+              <a href="https://maps.google.com/?q=札幌市中央区北5条西2丁目" target="_blank" rel="noopener">札幌市中央区北5条西2丁目</a>
+            </td>
+            <td data-label="利用時間">5:30～24:00</td>
+            <td data-label="清潔度"><span class="stars">★★★☆☆</span></td>
+            <td data-label="メモ/穴場度">朝は比較的空いてる</td>
+          </tr>
+          <tr>
+            <td data-label="施設名">大丸札幌店 地下トイレ</td>
+            <td data-label="住所">
+              <a href="https://maps.google.com/?q=札幌市中央区北5条西4丁目7" target="_blank" rel="noopener">札幌市中央区北5条西4丁目7</a>
+            </td>
+            <td data-label="利用時間">10:00～20:00</td>
+            <td data-label="清潔度"><span class="stars">★★★★★</span></td>
+            <td data-label="メモ/穴場度">清潔◎ 休日やや混雑</td>
+          </tr>
+          <tr>
+            <td data-label="施設名">JRタワー（アピア）館内トイレ</td>
+            <td data-label="住所">
+              <a href="https://maps.google.com/?q=札幌市中央区北5条西3丁目" target="_blank" rel="noopener">札幌市中央区北5条西3丁目</a>
+            </td>
+            <td data-label="利用時間">10:00～21:00</td>
+            <td data-label="清潔度"><span class="stars">★★★★☆</span></td>
+            <td data-label="メモ/穴場度">通路奥が穴場</td>
+          </tr>
+          <tr>
+            <td data-label="施設名">札幌駅 西口トイレ</td>
+            <td data-label="住所">
+              <a href="https://maps.google.com/?q=札幌市北区北7条西5丁目" target="_blank" rel="noopener">札幌市北区北7条西5丁目</a>
+            </td>
+            <td data-label="利用時間">5:30～24:00</td>
+            <td data-label="清潔度"><span class="stars">★★★☆☆</span></td>
+            <td data-label="メモ/穴場度">夜は空きやすい</td>
+          </tr>
+          <!-- コピー用テンプレート
+          <tr>
+            <td data-label="施設名">（施設名）</td>
+            <td data-label="住所"><a href="https://maps.google.com/?q=（住所）" target="_blank" rel="noopener">（住所）</a></td>
+            <td data-label="利用時間">（時間）</td>
+            <td data-label="清潔度"><span class="stars">★★★☆☆</span></td>
+            <td data-label="メモ/穴場度">（メモ）</td>
+          </tr>
+          -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>このページはプロトタイプです。情報の正確性は現地でご確認ください。/ 制作: あなたとジャービス</p>
+    </div>
+  </footer>
+
+  <script>
+    // シンプル検索フィルター（施設名・住所テキスト・メモ）
+    const input = document.getElementById('q');
+    const clearBtn = document.getElementById('clearBtn');
+    const rows = Array.from(document.querySelectorAll('#toiletTable tbody tr'));
+
+    function filter() {
+      const q = input.value.trim().toLowerCase();
+      rows.forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    input.addEventListener('input', filter);
+    clearBtn.addEventListener('click', () => { input.value = ''; filter(); input.focus(); });
+  </script>
+</body>
+</html>
